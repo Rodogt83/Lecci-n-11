@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Física - Lección 12: Trabajo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --naranja-principal: #db6015;
+            --amarillo-dorado: #f7be00;
+            --azul-oscuro: #244b5a;
+            --rojo-ladrillo: #993921;
+            --azul-claro: #f0f8ff;
+            --blanco: #ffffff;
+        }
+
+        body {
+            font-family: 'Outfit', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--azul-claro) 0%, var(--blanco) 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 40px 100px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: fadeIn 0.5s ease-in-out;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .nav-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--naranja-principal), var(--amarillo-dorado));
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            box-shadow: 0 6px 20px rgba(219, 96, 21, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .nav-arrow:hover {
+            transform: translateY(-50%) scale(1.15);
+            box-shadow: 0 8px 30px rgba(219, 96, 21, 0.6);
+        }
+
+        .nav-arrow.left {
+            left: 20px;
+        }
+
+        .nav-arrow.right {
+            right: 20px;
+        }
+
+        .nav-arrow:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: translateY(-50%) scale(1);
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--naranja-principal), var(--amarillo-dorado));
+            transition: width 0.5s ease;
+            z-index: 1000;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 20px;
+            right: 30px;
+            background: var(--azul-oscuro);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            z-index: 1000;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--azul-oscuro);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--naranja-principal);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--azul-oscuro);
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: #333;
+            line-height: 1.7;
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .card {
+            background: var(--blanco);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(36, 75, 90, 0.1);
+            margin: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .icon-large {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .icon-medium {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .objective-list {
+            list-style: none;
+            text-align: left;
+            max-width: 700px;
+        }
+
+        .objective-list li {
+            font-size: 1.2rem;
+            padding: 15px 20px;
+            margin: 12px 0;
+            background: linear-gradient(135deg, rgba(219, 96, 21, 0.1), rgba(247, 190, 0, 0.1));
+            border-left: 5px solid var(--naranja-principal);
+            border-radius: 0 15px 15px 0;
+            color: var(--azul-oscuro);
+        }
+
+        .keyword-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            max-width: 950px;
+        }
+
+        .keyword-card {
+            background: linear-gradient(135deg, var(--azul-oscuro), #3a6b7a);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px;
+            text-align: center;
+            min-width: 200px;
+            flex: 1;
+        }
+
+        .keyword-card h3 {
+            color: var(--amarillo-dorado);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .keyword-card p {
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .content-box {
+            background: var(--blanco);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(36, 75, 90, 0.15);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, var(--azul-oscuro), #3a6b7a);
+            color: white;
+            padding: 25px 40px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .example-box {
+            background: linear-gradient(135deg, rgba(247, 190, 0, 0.15), rgba(219, 96, 21, 0.1));
+            border: 2px solid var(--amarillo-dorado);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .example-box h4 {
+            color: var(--naranja-principal);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .activity-container {
+            background: var(--blanco);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(36, 75, 90, 0.15);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            color: var(--azul-oscuro);
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 3px solid transparent;
+            padding: 18px 25px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .option-btn:hover {
+            border-color: var(--naranja-principal);
+            transform: translateX(10px);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border-color: #28a745;
+        }
+
+        .option-btn.incorrect {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border-color: #dc3545;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border: 2px solid #28a745;
+        }
+
+        .feedback.incorrect {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border: 2px solid #dc3545;
+        }
+
+        .retry-btn {
+            background: linear-gradient(135deg, var(--naranja-principal), var(--amarillo-dorado));
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.3s ease;
+            font-weight: 600;
+        }
+
+        .retry-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .visual-exploration {
+            background: linear-gradient(135deg, var(--azul-oscuro), #3a6b7a);
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 950px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .visual-exploration h2 {
+            color: var(--amarillo-dorado);
+        }
+
+        .visual-exploration p {
+            color: white;
+        }
+
+        .explore-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .explore-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .explore-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--amarillo-dorado);
+            transform: translateY(-5px);
+        }
+
+        .explore-card.active {
+            background: rgba(247, 190, 0, 0.3);
+            border-color: var(--amarillo-dorado);
+        }
+
+        .explore-card .icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .explore-card h4 {
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .explore-card p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .explore-info {
+            margin-top: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            display: none;
+        }
+
+        .explore-info.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .explore-info p {
+            color: white;
+            text-align: center;
+        }
+
+        .game-container {
+            background: linear-gradient(135deg, var(--blanco), #f8f9fa);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(36, 75, 90, 0.15);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-top: 25px;
+        }
+
+        .game-column h4 {
+            color: var(--azul-oscuro);
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .game-item {
+            background: linear-gradient(135deg, var(--azul-oscuro), #3a6b7a);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .game-item:hover {
+            transform: scale(1.03);
+        }
+
+        .game-item.selected {
+            background: linear-gradient(135deg, var(--naranja-principal), var(--amarillo-dorado));
+        }
+
+        .game-item.matched {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            pointer-events: none;
+        }
+
+        .game-item.wrong {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .game-score {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 1.3rem;
+            color: var(--azul-oscuro);
+        }
+
+        .reflection-container {
+            background: linear-gradient(135deg, rgba(247, 190, 0, 0.1), rgba(219, 96, 21, 0.05));
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            border: 2px solid var(--amarillo-dorado);
+        }
+
+        .reflection-question {
+            background: var(--blanco);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .reflection-question .icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .reflection-question p {
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .celebration {
+            text-align: center;
+        }
+
+        .trophy-icon {
+            font-size: 120px;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--amarillo-dorado), var(--naranja-principal));
+            padding: 20px 40px;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 25px;
+            box-shadow: 0 10px 30px rgba(219, 96, 21, 0.4);
+        }
+
+        .cover-slide {
+            background: linear-gradient(135deg, var(--azul-oscuro) 0%, #3a6b7a 50%, var(--azul-oscuro) 100%);
+            color: white;
+        }
+
+        .cover-slide h1 {
+            color: white;
+            font-size: 3rem;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .cover-slide .subtitle {
+            color: var(--amarillo-dorado);
+            font-size: 1.8rem;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+
+        .cover-slide .lesson-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px 40px;
+            border-radius: 15px;
+            margin: 25px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .cover-slide .lesson-info p {
+            color: white;
+            margin: 8px 0;
+        }
+
+        .cover-slide .motivational {
+            background: linear-gradient(135deg, var(--naranja-principal), var(--amarillo-dorado));
+            padding: 20px 45px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 30px;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(219, 96, 21, 0.4);
+        }
+
+        .quote-text {
+            font-style: italic;
+            font-size: 1rem;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .cover-layout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .cover-diagram {
+            flex-shrink: 0;
+        }
+
+        .cover-content {
+            text-align: center;
+        }
+
+        /* Diagrama de Trabajo */
+        .work-diagram {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            margin: 20px auto;
+        }
+
+        .work-surface {
+            position: absolute;
+            width: 260px;
+            height: 8px;
+            background: #666;
+            bottom: 40px;
+            left: 10px;
+            border-radius: 4px;
+        }
+
+        .work-block {
+            width: 60px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--naranja-principal), var(--amarillo-dorado));
+            position: absolute;
+            bottom: 48px;
+            left: 60px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            animation: moveBlock 2s ease-in-out infinite;
+        }
+
+        @keyframes moveBlock {
+
+            0%,
+            100% {
+                left: 60px;
+            }
+
+            50% {
+                left: 160px;
+            }
+        }
+
+        .force-arrow-f {
+            position: absolute;
+            width: 70px;
+            height: 6px;
+            background: #28a745;
+            bottom: 68px;
+            left: 120px;
+            border-radius: 3px;
+            animation: moveArrow 2s ease-in-out infinite;
+        }
+
+        @keyframes moveArrow {
+
+            0%,
+            100% {
+                left: 120px;
+            }
+
+            50% {
+                left: 220px;
+            }
+        }
+
+        .force-arrow-f::after {
+            content: '▶';
+            position: absolute;
+            right: -12px;
+            top: -8px;
+            font-size: 18px;
+            color: #28a745;
+        }
+
+        .force-label {
+            position: absolute;
+            bottom: 85px;
+            left: 145px;
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.1rem;
+            animation: moveLabelF 2s ease-in-out infinite;
+        }
+
+        @keyframes moveLabelF {
+
+            0%,
+            100% {
+                left: 145px;
+            }
+
+            50% {
+                left: 245px;
+            }
+        }
+
+        .displacement-arrow {
+            position: absolute;
+            width: 100px;
+            height: 4px;
+            background: var(--amarillo-dorado);
+            bottom: 25px;
+            left: 90px;
+            border-radius: 2px;
+        }
+
+        .displacement-arrow::after {
+            content: '▶';
+            position: absolute;
+            right: -10px;
+            top: -9px;
+            font-size: 16px;
+            color: var(--amarillo-dorado);
+        }
+
+        .displacement-label {
+            position: absolute;
+            bottom: 8px;
+            left: 125px;
+            color: var(--amarillo-dorado);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 900px) {
+            .cover-layout {
+                flex-direction: column;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 30px 80px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .nav-arrow {
+                width: 55px;
+                height: 55px;
+                font-size: 24px;
+            }
+
+            .explore-grid,
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="slide-container">
+        <!-- Diapositiva 1: Portada -->
+        <div class="slide active cover-slide" id="slide1">
+            <div class="cover-layout">
+                <div class="cover-diagram">
+                    <div class="work-diagram">
+                        <div class="work-surface"></div>
+                        <div class="work-block">m</div>
+                        <div class="force-arrow-f"></div>
+                        <div class="force-label">F</div>
+                        <div class="displacement-arrow"></div>
+                        <div class="displacement-label">d</div>
+                    </div>
+                </div>
+                <div class="cover-content">
+                    <h1>Trabajo</h1>
+                    <div class="subtitle">Física</div>
+                    <div class="lesson-info">
+                        <p>📚 <strong>Lección 12</strong></p>
+                        <p>🎓 4to. Bachillerato</p>
+                        <p>🏫 Colegio Escolaris</p>
+                    </div>
+                    <div class="motivational">⚡ ¡La energía en acción! ⚡</div>
+                    <p class="quote-text">"Toda la ciencia es o física o coleccionar estampillas." - Ernest Rutherford
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 2: Objetivos -->
+        <div class="slide" id="slide2">
+            <div class="icon-large">🎯</div>
+            <h2>Objetivos de Aprendizaje</h2>
+            <ul class="objective-list">
+                <li>📐 <strong>Identificar</strong> cuándo una fuerza realiza trabajo sobre un objeto.</li>
+                <li>🧮 <strong>Calcular</strong> el trabajo realizado por una fuerza constante.</li>
+                <li>🔍 <strong>Analizar</strong> la relación entre trabajo, fuerza y desplazamiento.</li>
+            </ul>
+        </div>
+
+        <!-- Diapositiva 3: Conocimientos Previos -->
+        <div class="slide" id="slide3">
+            <div class="icon-large">🧠</div>
+            <h2>Activación de Conocimientos Previos</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="icon-medium">🚶</div>
+                    <h3>¿Qué es el movimiento?</h3>
+                    <p>¿Cómo sabemos que algo se mueve?</p>
+                </div>
+                <div class="card">
+                    <div class="icon-medium">💪</div>
+                    <h3>¿Qué es una fuerza?</h3>
+                    <p>¿Qué efectos produce una fuerza sobre un objeto?</p>
+                </div>
+                <div class="card">
+                    <div class="icon-medium">📏</div>
+                    <h3>¿Qué es desplazamiento?</h3>
+                    <p>¿Es lo mismo distancia que desplazamiento?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 4: Palabras Clave -->
+        <div class="slide" id="slide4">
+            <div class="icon-large">🔑</div>
+            <h2>Palabras Clave</h2>
+            <div class="keyword-container">
+                <div class="keyword-card">
+                    <h3>⚡ Trabajo (W)</h3>
+                    <p>Transferencia de energía cuando una fuerza mueve un objeto.</p>
+                </div>
+                <div class="keyword-card">
+                    <h3>📏 Desplazamiento (d)</h3>
+                    <p>Distancia recorrida en la dirección de la fuerza.</p>
+                </div>
+                <div class="keyword-card">
+                    <h3>📐 Ángulo (θ)</h3>
+                    <p>Ángulo entre la fuerza y el desplazamiento.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 5: Unidad del Trabajo -->
+        <div class="slide" id="slide5">
+            <div class="icon-large">📊</div>
+            <h2>Unidad del Trabajo</h2>
+            <div class="keyword-container">
+                <div class="keyword-card">
+                    <h3>🔬 Joule (J)</h3>
+                    <p>1 Joule = 1 Newton × 1 metro<br>1 J = 1 N·m</p>
+                </div>
+                <div class="keyword-card">
+                    <h3>➕ Trabajo Positivo</h3>
+                    <p>La fuerza ayuda al movimiento (θ < 90°)</p>
+                </div>
+                <div class="keyword-card">
+                    <h3>➖ Trabajo Negativo</h3>
+                    <p>La fuerza se opone al movimiento (θ > 90°)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 6: Fórmula del Trabajo -->
+        <div class="slide" id="slide6">
+            <h2>¿Cómo se calcula el Trabajo?</h2>
+            <div class="content-box">
+                <p style="text-align: left; margin-bottom: 20px;">
+                    El <strong>trabajo</strong> depende de la fuerza aplicada, el desplazamiento
+                    y el ángulo entre ellos.
+                </p>
+                <div class="formula-box">
+                    W = F · d · cos(θ)
+                </div>
+                <div class="example-box">
+                    <h4>📌 Casos Especiales:</h4>
+                    <p style="text-align: left;">
+                        • <strong>θ = 0°:</strong> W = F·d (máximo trabajo, fuerza paralela al movimiento)<br>
+                        • <strong>θ = 90°:</strong> W = 0 (fuerza perpendicular, no realiza trabajo)<br>
+                        • <strong>θ = 180°:</strong> W = -F·d (trabajo negativo, fuerza opuesta)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 7: Ejemplo 1 -->
+        <div class="slide" id="slide7">
+            <h2>Ejemplo: Empujar una Caja</h2>
+            <div class="content-box">
+                <p>Una persona empuja una caja con 50 N horizontalmente, moviéndola 4 m.</p>
+                <div class="formula-box">
+                    W = F · d · cos(0°) = 50 × 4 × 1 = 200 J
+                </div>
+                <div class="example-box">
+                    <h4>🔍 Análisis:</h4>
+                    <p style="text-align: left;">
+                        <strong>Fuerza:</strong> F = 50 N (horizontal)<br>
+                        <strong>Desplazamiento:</strong> d = 4 m (horizontal)<br>
+                        <strong>Ángulo:</strong> θ = 0° (misma dirección)<br>
+                        <strong>Trabajo:</strong> W = 200 J (positivo, la fuerza ayuda al movimiento)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 8: Ejemplo 2 -->
+        <div class="slide" id="slide8">
+            <h2>Ejemplo: Jalar con Ángulo</h2>
+            <div class="content-box">
+                <p>Se jala una maleta con 80 N a 60° sobre la horizontal, desplazándola 5 m.</p>
+                <div class="formula-box">
+                    W = 80 × 5 × cos(60°) = 80 × 5 × 0.5 = 200 J
+                </div>
+                <div class="example-box">
+                    <h4>🔍 Análisis:</h4>
+                    <p style="text-align: left;">
+                        <strong>Fuerza:</strong> F = 80 N (a 60° de la horizontal)<br>
+                        <strong>Componente útil:</strong> F·cos(60°) = 80 × 0.5 = 40 N<br>
+                        <strong>Solo la componente horizontal</strong> realiza trabajo<br>
+                        <strong>La componente vertical no mueve el objeto horizontalmente</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 9: Trabajo de la Gravedad -->
+        <div class="slide" id="slide9">
+            <h2>Trabajo de la Gravedad</h2>
+            <div class="content-box">
+                <p style="margin-bottom: 20px;">El peso siempre actúa hacia abajo.</p>
+                <div class="formula-box">
+                    W<sub>gravedad</sub> = mgh (bajando: +) | -mgh (subiendo: -)
+                </div>
+                <div class="example-box">
+                    <h4>📐 Análisis del Trabajo Gravitacional:</h4>
+                    <p style="text-align: left;">
+                        • <strong>Objeto cayendo:</strong> Trabajo positivo (la gravedad ayuda)<br>
+                        • <strong>Objeto subiendo:</strong> Trabajo negativo (la gravedad se opone)<br>
+                        • <strong>Movimiento horizontal:</strong> Trabajo = 0 (perpendicular al peso)<br><br>
+                        h = cambio de altura vertical
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 10: Trabajo Neto -->
+        <div class="slide" id="slide10">
+            <h2>Trabajo Neto</h2>
+            <div class="content-box">
+                <p style="margin-bottom: 20px;">Cuando varias fuerzas actúan, sumamos sus trabajos.</p>
+                <div class="formula-box">
+                    W<sub>neto</sub> = W₁ + W₂ + W₃ + ...
+                </div>
+                <div class="example-box">
+                    <h4>📌 Ejemplo con fricción:</h4>
+                    <p style="text-align: left;">
+                        Una persona empuja una caja con 100 N por 3 m.<br>
+                        La fricción es 30 N.<br><br>
+                        <strong>W<sub>persona</sub> = 100 × 3 = 300 J</strong> (positivo)<br>
+                        <strong>W<sub>fricción</sub> = -30 × 3 = -90 J</strong> (negativo)<br>
+                        <strong>W<sub>neto</sub> = 300 - 90 = 210 J</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 11: Exploración Visual -->
+        <div class="slide" id="slide11">
+            <div class="visual-exploration">
+                <h2>🔍 Exploración Visual</h2>
+                <p>Haz clic en cada situación para explorar el trabajo</p>
+                <div class="explore-grid">
+                    <div class="explore-card" onclick="showExploreInfo(1)">
+                        <div class="icon">📦</div>
+                        <h4>Empujar horizontalmente</h4>
+                        <p>θ = 0°</p>
+                    </div>
+                    <div class="explore-card" onclick="showExploreInfo(2)">
+                        <div class="icon">🧳</div>
+                        <h4>Jalar con ángulo</h4>
+                        <p>θ entre 0° y 90°</p>
+                    </div>
+                    <div class="explore-card" onclick="showExploreInfo(3)">
+                        <div class="icon">🏋️</div>
+                        <h4>Cargar peso horizontal</h4>
+                        <p>θ = 90°</p>
+                    </div>
+                    <div class="explore-card" onclick="showExploreInfo(4)">
+                        <div class="icon">🛑</div>
+                        <h4>Fricción opuesta</h4>
+                        <p>θ = 180°</p>
+                    </div>
+                </div>
+                <div class="explore-info" id="explore-info">
+                    <p id="explore-text"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 12: Actividad de Comprensión -->
+        <div class="slide" id="slide12">
+            <h2>✍️ Actividad de Comprensión</h2>
+            <div class="activity-container">
+                <div class="question">
+                    Una persona carga una maleta de 10 kg caminando horizontalmente 20 m. ¿Cuánto trabajo hace sobre la
+                    maleta?
+                </div>
+                <div class="options" id="q1-options">
+                    <button class="option-btn" onclick="checkAnswer(1, 'a', false)">a) 1960 J</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 'b', false)">b) 200 J</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 'c', true)">c) 0 J</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 'd', false)">d) 98 J</button>
+                </div>
+                <div class="feedback" id="feedback1"></div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 13: Segunda Pregunta -->
+        <div class="slide" id="slide13">
+            <h2>✍️ Actividad de Comprensión</h2>
+            <div class="activity-container">
+                <div class="question">
+                    ¿Cuál es el trabajo realizado por una fuerza de 25 N que empuja un objeto 8 m en la misma dirección?
+                </div>
+                <div class="options" id="q2-options">
+                    <button class="option-btn" onclick="checkAnswer(2, 'a', true)">a) 200 J</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 'b', false)">b) 3.125 J</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 'c', false)">c) 33 J</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 'd', false)">d) 0 J</button>
+                </div>
+                <div class="feedback" id="feedback2"></div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 14: Juego Educativo -->
+        <div class="slide" id="slide14">
+            <h2>🎮 Juego: ¿Trabajo o No Trabajo?</h2>
+            <div class="game-container">
+                <p style="margin-bottom: 20px;">Relaciona cada situación con su resultado</p>
+                <div class="game-grid">
+                    <div class="game-column">
+                        <h4>Situación</h4>
+                        <div class="game-item" data-pair="1" onclick="selectGame(this, 'sit')">Empujar pared sin moverla
+                        </div>
+                        <div class="game-item" data-pair="2" onclick="selectGame(this, 'sit')">Levantar caja del suelo
+                        </div>
+                        <div class="game-item" data-pair="3" onclick="selectGame(this, 'sit')">Caminar con libro en la
+                            cabeza</div>
+                        <div class="game-item" data-pair="4" onclick="selectGame(this, 'sit')">Frenar un auto</div>
+                    </div>
+                    <div class="game-column">
+                        <h4>Resultado</h4>
+                        <div class="game-item" data-pair="3" onclick="selectGame(this, 'res')">W = 0 (perpendicular)
+                        </div>
+                        <div class="game-item" data-pair="4" onclick="selectGame(this, 'res')">W negativo</div>
+                        <div class="game-item" data-pair="1" onclick="selectGame(this, 'res')">W = 0 (sin
+                            desplazamiento)</div>
+                        <div class="game-item" data-pair="2" onclick="selectGame(this, 'res')">W positivo</div>
+                    </div>
+                </div>
+                <div class="game-score" id="game-score">Pares correctos: 0 / 4</div>
+                <button class="retry-btn" onclick="resetGame()" style="display: block; margin: 20px auto;">🔄
+                    Reiniciar</button>
+            </div>
+        </div>
+
+        <!-- Diapositiva 15: Aplicación Práctica -->
+        <div class="slide" id="slide15">
+            <h2>🌍 Aplicación Práctica</h2>
+            <div class="activity-container">
+                <div class="question">
+                    ⚽ Pateas una pelota con una fuerza de 40 N. La pelota se mueve 2 m mientras tu pie está en contacto.
+                    ¿Cuánto trabajo realizaste?
+                </div>
+                <div class="options" id="q3-options">
+                    <button class="option-btn" onclick="checkAnswer(3, 'a', false)">a) 20 J</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 'b', true)">b) 80 J</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 'c', false)">c) 0 J</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 'd', false)">d) 42 J</button>
+                </div>
+                <div class="feedback" id="feedback3"></div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 16: Repaso Final -->
+        <div class="slide" id="slide16">
+            <h2>📝 Repaso Final</h2>
+            <div class="activity-container">
+                <div class="question">
+                    Si la fuerza es perpendicular al desplazamiento, el trabajo es:
+                </div>
+                <div class="options" id="q4-options">
+                    <button class="option-btn" onclick="checkAnswer(4, 'a', true)">a) Cero</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 'b', false)">b) Máximo</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 'c', false)">c) Negativo</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 'd', false)">d) Infinito</button>
+                </div>
+                <div class="feedback" id="feedback4"></div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 17: Repaso Final 2 -->
+        <div class="slide" id="slide17">
+            <h2>📝 Repaso Final</h2>
+            <div class="activity-container">
+                <div class="question">
+                    ¿Cuál es la unidad del trabajo en el Sistema Internacional?
+                </div>
+                <div class="options" id="q5-options">
+                    <button class="option-btn" onclick="checkAnswer(5, 'a', false)">a) Newton (N)</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 'b', false)">b) Watt (W)</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 'c', true)">c) Joule (J)</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 'd', false)">d) Metro (m)</button>
+                </div>
+                <div class="feedback" id="feedback5"></div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 18: Metacognición -->
+        <div class="slide" id="slide18">
+            <div class="icon-large">🤔</div>
+            <h2>Metacognición</h2>
+            <div class="reflection-container">
+                <div class="reflection-question">
+                    <div class="icon">💡</div>
+                    <p>¿Qué aprendí hoy sobre el trabajo en física?</p>
+                </div>
+                <div class="reflection-question">
+                    <div class="icon">✨</div>
+                    <p>¿Qué fue más fácil: entender la fórmula o aplicarla a problemas?</p>
+                </div>
+                <div class="reflection-question">
+                    <div class="icon">🌟</div>
+                    <p>¿En qué actividades diarias realizo trabajo físico?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 19: Cierre -->
+        <div class="slide" id="slide19">
+            <div class="celebration">
+                <div class="trophy-icon">🏆</div>
+                <h1 style="color: var(--azul-oscuro);">¡Excelente Trabajo!</h1>
+                <p>Has completado la lección sobre<br><strong>Trabajo</strong></p>
+                <div class="badge">⭐ Experto en Energía ⭐</div>
+                <p style="margin-top: 30px; font-size: 1.1rem; color: var(--azul-oscuro);">
+                    Ahora comprendes cómo las fuerzas<br>transfieren energía a los objetos.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navegación -->
+    <button class="nav-arrow left" onclick="changeSlide(-1)">◀</button>
+    <button class="nav-arrow right" onclick="changeSlide(1)">▶</button>
+    <div class="progress-bar" id="progress"></div>
+    <div class="slide-counter" id="counter">1 / 19</div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 19;
+        let selectedSit = null;
+        let matchedPairs = 0;
+
+        function changeSlide(direction) {
+            const newSlide = currentSlide + direction;
+            if (newSlide >= 1 && newSlide <= totalSlides) {
+                document.getElementById('slide' + currentSlide).classList.remove('active');
+                currentSlide = newSlide;
+                document.getElementById('slide' + currentSlide).classList.add('active');
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('counter').textContent = currentSlide + ' / ' + totalSlides;
+            document.getElementById('progress').style.width = (currentSlide / totalSlides * 100) + '%';
+            document.querySelector('.nav-arrow.left').disabled = currentSlide === 1;
+            document.querySelector('.nav-arrow.right').disabled = currentSlide === totalSlides;
+        }
+
+        function showExploreInfo(id) {
+            const texts = {
+                1: "📦 <strong>Empujar horizontalmente (θ = 0°):</strong> Trabajo máximo. W = F × d × cos(0°) = F × d. Toda la fuerza contribuye al movimiento.",
+                2: "🧳 <strong>Jalar con ángulo:</strong> Solo la componente horizontal hace trabajo. W = F × d × cos(θ). Parte de la fuerza se 'desperdicia' levantando el objeto.",
+                3: "🏋️ <strong>Cargar peso horizontal (θ = 90°):</strong> ¡W = 0! La fuerza hacia arriba es perpendicular al movimiento horizontal. cos(90°) = 0.",
+                4: "🛑 <strong>Fricción opuesta (θ = 180°):</strong> Trabajo negativo. W = -F × d. La fricción quita energía del objeto, no la agrega."
+            };
+            document.getElementById('explore-text').innerHTML = texts[id];
+            document.getElementById('explore-info').classList.add('show');
+            document.querySelectorAll('.explore-card').forEach(c => c.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function checkAnswer(q, answer, isCorrect) {
+            const feedback = document.getElementById('feedback' + q);
+            const options = document.querySelectorAll('#q' + q + '-options .option-btn');
+
+            options.forEach(btn => { btn.disabled = true; btn.classList.remove('correct', 'incorrect'); });
+
+            const messages = {
+                1: {
+                    correct: "¡Correcto! 🎉 La fuerza que sostiene la maleta es vertical, pero el movimiento es horizontal (θ = 90°). W = F·d·cos(90°) = 0.",
+                    incorrect: "Piénsalo bien. 🤔 La fuerza de carga es hacia ARRIBA, pero el movimiento es HORIZONTAL. Son perpendiculares (θ = 90°). ¡Inténtalo!"
+                },
+                2: {
+                    correct: "¡Excelente! 🎉 W = 25 N × 8 m × cos(0°) = 25 × 8 × 1 = 200 J. Fuerza y desplazamiento en la misma dirección.",
+                    incorrect: "Revisa la fórmula. 🤔 W = F × d × cos(θ). Cuando θ = 0°, cos(0°) = 1. ¡Prueba otra vez!"
+                },
+                3: {
+                    correct: "¡Perfecto! 🎉 W = 40 N × 2 m = 80 J. Durante el contacto, realizas trabajo sobre la pelota.",
+                    incorrect: "Usa la fórmula. 🤔 W = F × d (cuando la fuerza y el desplazamiento tienen la misma dirección). ¡Intenta de nuevo!"
+                },
+                4: {
+                    correct: "¡Correcto! 🎉 Cuando θ = 90°, cos(90°) = 0, por lo tanto W = F·d·0 = 0.",
+                    incorrect: "Recuerda: 🤔 cos(90°) = 0. Si la fuerza es perpendicular al movimiento, no contribuye a mover el objeto. ¡Inténtalo!"
+                },
+                5: {
+                    correct: "¡Excelente! 🎉 El Joule (J) es la unidad del trabajo. 1 J = 1 N·m = 1 kg·m²/s².",
+                    incorrect: "Piensa: 🤔 Newton es fuerza, Watt es potencia, metro es distancia. El trabajo se mide en Joules. ¡Prueba otra vez!"
+                }
+            };
+
+            if (isCorrect) {
+                event.target.classList.add('correct');
+                feedback.className = 'feedback show correct';
+                feedback.innerHTML = messages[q].correct;
+            } else {
+                event.target.classList.add('incorrect');
+                feedback.className = 'feedback show incorrect';
+                feedback.innerHTML = messages[q].incorrect + '<br><button class="retry-btn" onclick="resetQuestion(' + q + ')">🔄 Intentar de Nuevo</button>';
+            }
+        }
+
+        function resetQuestion(q) {
+            const feedback = document.getElementById('feedback' + q);
+            const options = document.querySelectorAll('#q' + q + '-options .option-btn');
+            feedback.className = 'feedback';
+            options.forEach(btn => { btn.disabled = false; btn.classList.remove('correct', 'incorrect'); });
+        }
+
+        function selectGame(element, type) {
+            if (element.classList.contains('matched')) return;
+
+            if (type === 'sit') {
+                document.querySelectorAll('.game-column:first-child .game-item').forEach(i => i.classList.remove('selected'));
+                element.classList.add('selected');
+                selectedSit = element;
+            } else if (selectedSit) {
+                const sitPair = selectedSit.getAttribute('data-pair');
+                const resPair = element.getAttribute('data-pair');
+
+                if (sitPair === resPair) {
+                    selectedSit.classList.remove('selected');
+                    selectedSit.classList.add('matched');
+                    element.classList.add('matched');
+                    matchedPairs++;
+                    document.getElementById('game-score').textContent = 'Pares correctos: ' + matchedPairs + ' / 4';
+                    if (matchedPairs === 4) {
+                        document.getElementById('game-score').innerHTML = '🎉 ¡Felicitaciones! ¡Completaste el juego! 🎉';
+                    }
+                } else {
+                    element.classList.add('wrong');
+                    selectedSit.classList.add('wrong');
+                    setTimeout(() => {
+                        element.classList.remove('wrong');
+                        selectedSit.classList.remove('wrong', 'selected');
+                        selectedSit = null;
+                    }, 500);
+                }
+                selectedSit = null;
+            }
+        }
+
+        function resetGame() {
+            matchedPairs = 0;
+            selectedSit = null;
+            document.querySelectorAll('.game-item').forEach(item => { item.classList.remove('selected', 'matched', 'wrong'); });
+            document.getElementById('game-score').textContent = 'Pares correctos: 0 / 4';
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+        });
+
+        updateUI();
+    </script>
+</body>
+
+</html>
